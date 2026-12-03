@@ -1,26 +1,27 @@
-import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { join } from "node:path";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
-// The phone battery's last words: one line, 1-200 chars, no trailing newline.
-const LINE =
-  "You spent my last 10% filming a sunset you'll never watch again. I hope it was worth it. Goodbye.";
-
-function main(): void {
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-  if (!outDir) {
-    throw new Error("MAKEFUN_OUTPUT_DIR is not set");
-  }
-  if (LINE.length < 1 || LINE.length > 200) {
-    throw new Error("line must be between 1 and 200 characters");
-  }
-  mkdirSync(outDir, { recursive: true });
-  const target = join(outDir, "entry.txt");
-  writeFileSync(target, LINE, "utf8");
-  try {
-    chmodSync(target, 0o644);
-  } catch {
-    // Permissions are best-effort; the file content is what matters.
-  }
+const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+if (!outDir) {
+  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-main();
+const line =
+  "I gave you warnings at 20, 10, and 5. You scrolled past every one. Tell the charger it arrived too late. Goodbye.";
+
+if (line.length < 1 || line.length > 200 || line.trim().length === 0) {
+  throw new Error("entry line must be 1-200 non-whitespace characters");
+}
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+void here;
+
+fs.mkdirSync(outDir, { recursive: true });
+const target = path.join(outDir, "entry.txt");
+fs.writeFileSync(target, line, "utf8");
+try {
+  fs.chmodSync(target, 0o644);
+} catch {
+  // chmod is best-effort; the file is already written.
+}
